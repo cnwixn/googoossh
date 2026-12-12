@@ -45,6 +45,18 @@ For RELION, follow your cluster's instructions to start an interactive session, 
 
 Select **OpenSSH** and run `opencode` in the terminal after login. OpenSSH follows browser resizing. The terminal supports Unicode character widths and suppresses color queries that can put stray `rgb:` text into Windows terminal input. **Plink** is available for compatibility and may report a fixed terminal size.
 
+## Reuse a recent login
+
+Leave **Remember host and username on this PC** checked to save a successful
+login. In **New session**, expand **Recent logins** and select a username and
+host to fill both fields. Check the port and click **Connect**. The list is
+shared across browsers and local launcher ports for the same Windows account.
+
+Use **Delete** beside an entry or **Clear all** to remove the list. Open
+sessions and trusted SSH host keys stay in place. Uncheck the box before
+connecting to skip saving that login. Earlier sessions cannot be recovered
+from SSH host keys.
+
 ## Manage sessions
 
 - **New session** opens a new tab. Select a tab to return to its connection and scrollback.

@@ -23,7 +23,7 @@
     "install-xserver": "powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/install-vcxsrv.ps1",
     "build-capture": "powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/build-capture.ps1",
     "check": "node scripts/check.js",
-    "test": "npm run check",
+    "test": "npm run check && node scripts/test-history.js",
     "smoke": "node scripts/smoke-test.js",
     "ws-check": "node scripts/ws-check.js"
   },

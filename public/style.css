@@ -421,6 +421,45 @@ textarea:focus {
   margin-bottom: 14px;
 }
 
+.recent-logins {
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.recent-logins summary {
+  padding: 9px 10px;
+  cursor: pointer;
+}
+
+.recent-count { color: var(--muted); }
+.recent-list { max-height: 160px; overflow: auto; }
+.recent-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--border-soft);
+  padding: 4px 10px;
+}
+
+.recent-fill {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+  text-align: left;
+  color: var(--text);
+  background: none;
+  border: none;
+  font-family: Consolas, monospace;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.recent-fill:hover { text-decoration: underline; }
+.clear-logins { margin: 6px 10px 10px; }
+.remember-login { margin-bottom: 14px; }
+
 .auth-choice:not([hidden]) + .password-field {
   grid-column: 1 / -1;
 }

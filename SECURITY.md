@@ -11,6 +11,8 @@ googoossh is a single-user local application. Keep the web console on loopback. 
 
 ## Credentials and host keys
 
+- Recent logins are available in local loopback mode. The Windows launcher stores the host and username as plain text under `%LOCALAPPDATA%\googoossh\recent-logins`. Anyone with access to this local console or directory can read them. Login history excludes passwords, keys, verification codes and terminal output.
+- When remembering a login, OpenSSH uses a fixed `LocalCommand` to write an authentication marker in its temporary session directory. This takes precedence over a custom local command for that connection. Uncheck the option to leave your SSH configuration in control. Plink uses its post-authentication prompt.
 - OpenSSH accepts interactive passwords in the terminal. The app writes pasted keys and Plink passwords to temporary files under the current user's temporary directory. On Windows it restricts the folder to the current account before writing credentials.
 - Normal session closure removes these files. A crash can leave temporary files behind. Startup checks for old googoossh session folders whose owning process is gone.
 - OpenSSH uses accept-new for previously unseen hosts and rejects changed keys. Verify host fingerprints independently. The Windows host key file is `%LOCALAPPDATA%\googoossh\known_hosts`. Plink uses its own Windows registry cache.

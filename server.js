@@ -8,6 +8,7 @@ const express = require('express');
 const { WebSocketServer } = require('ws');
 
 const { SshSession } = require('./lib/ssh-session');
+const { RecentLogins } = require('./lib/recent-logins');
 const { DisplayStream } = require('./lib/display-stream');
 
 const PORT = clampInt(process.env.PORT, 3000, 1, 65535);
@@ -26,6 +27,7 @@ const DISPLAY_SIZE = /^[0-9]{2,5}x[0-9]{2,5}$/.test(process.env.DISPLAY_SIZE || 
 const DISPLAY_FPS = clampInt(process.env.DISPLAY_FPS, 20, 1, 60);
 const WIN32_FPS = clampInt(process.env.WIN32_FPS, 15, 1, 30);
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+const recentLogins = !DEMO && BIND_HOST === '127.0.0.1' ? new RecentLogins(DATA_DIR) : null;
 const KNOWN_HOSTS = process.env.KNOWN_HOSTS || path.join(DATA_DIR, 'known_hosts');
 const FFMPEG = process.env.FFMPEG_PATH || 'ffmpeg';
 const VCXSRV_DIR = findVcxsrvDir();
@@ -59,7 +61,7 @@ function cleanupStaleSessionDirs() {
     const fullPath = path.join(tmpDir, entry.name);
     try {
       if (fs.statSync(fullPath).mtimeMs < cutoff) {
-        for (const file of ['password.txt', 'id_key']) {
+        for (const file of ['password.txt', 'id_key', 'signed-in']) {
           fs.rmSync(path.join(fullPath, file), { force: true });
         }
         fs.rmdirSync(fullPath);
@@ -92,6 +94,7 @@ app.use('/vendor/addon-fit', express.static(path.dirname(require.resolve('@xterm
 app.get('/api/config', (req, res) => {
   res.json({
     demo: DEMO,
+    recentLogins: Boolean(recentLogins),
     displaySource: DISPLAY_SOURCE,
     nativeWindows: NATIVE_WINDOWS,
     displaySize: DISPLAY_SIZE,
@@ -104,6 +107,29 @@ app.get('/api/config', (req, res) => {
   });
 });
 app.get('/healthz', (req, res) => res.json({ ok: true }));
+
+app.all('/api/recent-logins', (req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!recentLogins || req.headers['x-requested-with'] !== 'googoossh' ||
+      (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host)) {
+    return res.sendStatus(403);
+  }
+  next();
+}, express.json({ limit: '2kb' }), (req, res) => {
+  try {
+    if (req.method === 'DELETE') {
+      const { clear, host, username } = req.body || {};
+      if (clear === true) recentLogins.clear();
+      else if (typeof host === 'string' && typeof username === 'string') recentLogins.remove(host, username);
+      else return res.sendStatus(400);
+      return res.sendStatus(204);
+    }
+    if (req.method !== 'GET') return res.sendStatus(405);
+    res.json(recentLogins.list());
+  } catch {
+    res.sendStatus(500);
+  }
+});
 
 app.post('/api/shutdown', (req, res) => {
   if (req.headers['x-requested-with'] !== 'googoossh') {
@@ -204,6 +230,14 @@ function handleTerminal(ws) {
           plinkPath: PLINK_PATH,
           vcxsrvDir: VCXSRV_DIR || (PLINK_PATH ? path.dirname(PLINK_PATH) : ''),
           onData: (data) => sendJson(ws, { type: 'data', data }),
+          onAuthenticated: recentLogins && msg.remember === true ? (host, username) => {
+            try {
+              recentLogins.remember(host, username);
+              sendJson(ws, { type: 'login-saved' });
+            } catch {
+              sendJson(ws, { type: 'history-error' });
+            }
+          } : null,
           onExit: (code, signal) => {
             activeSessions.delete(newSession);
             if (session === newSession) session = null;

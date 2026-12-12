@@ -41,6 +41,12 @@
           <h2>Connect to a host</h2>
           <p class="hint gui-hint">Open the X11 window from the toolbar to view graphical apps.</p>
           <p class="demo-note" hidden>Demo mode uses a local shell and a synthetic display.</p>
+          <details class="recent-logins" hidden>
+            <summary>Recent logins <span class="recent-count"></span></summary>
+            <div class="recent-list"></div>
+            <button type="button" class="ghost clear-logins">Clear all</button>
+          </details>
+          <p class="history-error hint" role="alert" hidden></p>
           <label class="gui-choice" hidden>GUI display
             <select name="gui">
               <option value="native">Windows desktop</option>
@@ -84,6 +90,10 @@
             </label>
           </details>
 
+          <label class="checkbox remember-login" hidden>
+            <input name="remember" type="checkbox" checked />
+            Remember host and username on this PC
+          </label>
           <div class="form-foot">
             <button type="submit" class="primary">Connect</button>
             <span class="hint small">Remote sshd needs <code>X11Forwarding yes</code> and <code>xauth</code>.</span>

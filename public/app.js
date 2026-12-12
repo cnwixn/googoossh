@@ -15,6 +15,8 @@
   let config = null;
   let displayWindow = null;
   let fitRaf = 0;
+  let recent = [];
+  let historyRevision = 0;
 
   createSession();
 
@@ -24,6 +26,7 @@
       config = cfg;
       byId('demo-badge').hidden = !config.demo;
       sessions.forEach(configureSession);
+      refreshLogins();
       showStatus();
     })
     .catch(() => {});
@@ -99,6 +102,96 @@
     new ResizeObserver(scheduleFit).observe(panels);
   }
   window.addEventListener('resize', scheduleFit);
+  window.addEventListener('focus', refreshLogins);
+
+  function historyError(message) {
+    for (const { form } of sessions) {
+      const note = form.querySelector('.history-error');
+      note.textContent = message;
+      note.hidden = !message;
+    }
+  }
+
+  async function refreshLogins() {
+    if (!config?.recentLogins) return;
+    const revision = ++historyRevision;
+    try {
+      const response = await fetch('/api/recent-logins', {
+        headers: { 'X-Requested-With': 'googoossh' },
+      });
+      if (!response.ok) throw new Error();
+      const entries = await response.json();
+      if (revision !== historyRevision) return;
+      historyError('');
+      if (JSON.stringify(recent) === JSON.stringify(entries)) return;
+      recent = entries;
+      sessions.forEach(renderLogins);
+    } catch {
+      if (revision === historyRevision) historyError('Could not load recent logins.');
+    }
+  }
+
+  async function deleteLogins(selection) {
+    if (selection.clear && !window.confirm('Remove all recent logins from this PC? Open sessions will stay connected.')) return;
+    try {
+      const response = await fetch('/api/recent-logins', {
+        method: 'DELETE',
+        headers: { 'X-Requested-With': 'googoossh', 'Content-Type': 'application/json' },
+        body: JSON.stringify(selection),
+      });
+      if (!response.ok) throw new Error();
+      await refreshLogins();
+    } catch {
+      historyError('Could not delete recent logins. Please try again.');
+    }
+  }
+
+  function renderLogins(session) {
+    const { form } = session;
+    const fields = form.elements;
+    const previous = session.filledLogin;
+    if (previous && !recent.some((entry) => entry.host === previous.host && entry.username === previous.username)) {
+      if (!session.overlay.hidden && !fields.password.value && !fields.privateKey.value &&
+          fields.host.value === previous.host && fields.username.value === previous.username) {
+        fields.host.value = '';
+        fields.username.value = '';
+      }
+      session.filledLogin = null;
+    }
+    const details = form.querySelector('.recent-logins');
+    details.hidden = !recent.length;
+    if (!recent.length) details.open = false;
+    form.querySelector('.recent-count').textContent = '(' + recent.length + ')';
+    const list = form.querySelector('.recent-list');
+    list.replaceChildren();
+    for (const { host, username } of recent) {
+      const row = document.createElement('div');
+      row.className = 'recent-row';
+      const fill = document.createElement('button');
+      fill.type = 'button';
+      fill.className = 'recent-fill';
+      fill.textContent = username + '@' + host;
+      fill.addEventListener('click', () => {
+        if ((fields.password.value || fields.privateKey.value) &&
+            !window.confirm('Switch logins and clear the password and private key in this form?')) return;
+        session.filledLogin = { host, username };
+        fields.host.value = host;
+        fields.username.value = username;
+        fields.password.value = '';
+        fields.privateKey.value = '';
+        details.open = false;
+        form.querySelector('button[type=submit]').focus();
+      });
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'ghost';
+      remove.textContent = 'Delete';
+      remove.setAttribute('aria-label', 'Delete ' + fill.textContent);
+      remove.addEventListener('click', () => deleteLogins({ host, username }));
+      row.append(fill, remove);
+      list.append(row);
+    }
+  }
 
   function createSession(focus = false) {
     const id = nextId++;
@@ -165,6 +258,8 @@
       kind: 'idle',
     };
     setSessionName(session, 'Shell');
+    session.form.querySelector('.clear-logins').addEventListener('click', () => deleteLogins({ clear: true }));
+    renderLogins(session);
     session.form.elements.client.addEventListener('change', () => configureSession(session));
     session.form.elements.gui.addEventListener('change', () => configureSession(session));
     tab.addEventListener('click', () => selectSession(session, true));
@@ -188,6 +283,7 @@
     const fields = session.form.elements;
     const plink = win && fields.client.value === 'plink';
     const native = config.nativeWindows && fields.gui.value === 'native';
+    session.form.querySelector('.remember-login').hidden = !config.recentLogins;
     session.panel.querySelector('.gui-choice').hidden = !config.nativeWindows;
     session.panel.querySelector('.auth-choice').hidden = !win;
     session.panel.querySelector('.password-field').hidden = win && !plink;
@@ -224,6 +320,7 @@
       return;
     }
     session.panel.hidden = false;
+    if (config?.recentLogins && !session.overlay.hidden) refreshLogins();
     session.tab.setAttribute('aria-selected', 'true');
     session.tab.tabIndex = 0;
     session.tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -273,6 +370,7 @@
     const cfg = {
       host,
       username,
+      remember: Boolean(config?.recentLogins && fields.remember.checked),
       port: Number(fields.port.value || 22),
       gui: session.native ? 'native' : 'web',
       password: !win || plink ? fields.password.value : '',
@@ -310,6 +408,10 @@
       }
       if (msg.type === 'data') {
         session.term.write(msg.data);
+      } else if (msg.type === 'login-saved') {
+        refreshLogins();
+      } else if (msg.type === 'history-error') {
+        historyError('Could not save this login on this PC.');
       } else if (msg.type === 'ready') {
         setStatus(session, 'Connected', 'ok');
         fit(session);
