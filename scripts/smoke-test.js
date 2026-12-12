@@ -95,6 +95,23 @@ if (!executablePath) {
     await gui.selectOption('web');
     await page.locator('#new-session').click();
     assert.equal(await page.locator('.session-panel:visible select[name=gui]').inputValue(), 'native');
+    // Compare equal-width rows in the actual renderer, without contacting an SSH host.
+    const rows = ['abcd', '中文', '中，', '（字', '字。', 'a中b'];
+    await page.routeWebSocket('**/ws/terminal', (socket) => {
+      socket.onMessage((message) => {
+        if (JSON.parse(message).type !== 'start') return;
+        const data = rows.map((text) => text.repeat(12) + '\x1b[31m|\x1b[0m').join('\r\n');
+        socket.send(JSON.stringify({ type: 'data', data }));
+      });
+    });
+    const panel = page.locator('.session-panel:visible');
+    await panel.locator('input[name=host]').fill('example.org');
+    await panel.locator('input[name=username]').fill('demo');
+    await panel.locator('button[type=submit]').click();
+    const markers = panel.locator('.xterm-rows span').filter({ hasText: /^\|$/ });
+    await markers.nth(rows.length - 1).waitFor();
+    const positions = await markers.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().x));
+    assert.ok(Math.max(...positions) - Math.min(...positions) < 2, `CJK column drift: ${positions}`);
     await page.locator('#close-session').click();
     assert.equal(await gui.inputValue(), 'web');
     assert.equal(await client.inputValue(), 'plink');

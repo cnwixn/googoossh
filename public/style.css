@@ -305,6 +305,9 @@ summary:focus-visible {
 
 .terminal .xterm {
   height: 100%;
+  /* Keep xterm's repeated-glyph measurements and mixed CJK rows on the same grid. */
+  text-spacing-trim: space-all;
+  text-autospace: no-autospace;
 }
 
 .terminal .xterm-viewport {
