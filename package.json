@@ -1,0 +1,46 @@
+{
+  "name": "googoossh",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Web SSH terminal with an interactive X11 display streamed as H.264 and rendered with WebGPU.",
+  "main": "server.js",
+  "license": "MIT",
+  "author": "googoossh Web Console contributors",
+  "keywords": [
+    "ssh",
+    "x11",
+    "webgpu",
+    "webrtc",
+    "remote-desktop",
+    "vcxsrv",
+    "xterm"
+  ],
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node scripts/demo.js",
+    "windows": "powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/start-windows.ps1",
+    "install-windows": "powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/install-windows.ps1",
+    "install-xserver": "powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/install-vcxsrv.ps1",
+    "build-capture": "powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/build-capture.ps1",
+    "check": "node scripts/check.js",
+    "test": "npm run check",
+    "smoke": "node scripts/smoke-test.js",
+    "ws-check": "node scripts/ws-check.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/xterm": "^5.5.0",
+    "express": "^4.21.2",
+    "ws": "^8.18.0",
+    "x11": "^4.4.1"
+  },
+  "optionalDependencies": {
+    "node-pty": "^1.0.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}

@@ -1,0 +1,15 @@
+node_modules/
+data/
+docs/screenshot.png
+docs/screenshot-x11.png
+known_hosts
+*.pem
+*.ppk
+*.key
+.env.*
+npm-debug.log*
+*.log
+.env
+.DS_Store
+Thumbs.db
+win/capture.exe

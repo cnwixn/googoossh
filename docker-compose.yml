@@ -1,0 +1,38 @@
+services:
+  app:
+    build: .
+    image: googoossh:latest
+    init: true
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      DISPLAY_SIZE: ${DISPLAY_SIZE:-1440x900}
+      DISPLAY_FPS: ${DISPLAY_FPS:-20}
+      DISPLAY_SOURCE: x11
+    volumes:
+      - known_hosts:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Optional throwaway SSH host for testing X11 forwarding.
+  # Start with: docker compose --profile demo up --build
+  demo-ssh:
+    build: ./demo-ssh
+    profiles: ["demo"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:2222:22"
+    volumes:
+      - demo_ssh_keys:/data
+
+volumes:
+  known_hosts:
+  demo_ssh_keys:

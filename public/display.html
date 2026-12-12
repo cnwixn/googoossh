@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>X11 Display · googoossh</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/display-window.css" />
+</head>
+<body class="display-window">
+  <header class="toolbar display-toolbar">
+    <div class="toolbar-context">
+      <h1>X11 Display</h1>
+      <span id="display-status" class="status idle" role="status">Idle</span>
+      <span id="render-badge" class="badge" role="status" hidden></span>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" id="reconnect-display" class="ghost">Reconnect</button>
+      <button type="button" id="dw-console" class="ghost">Console</button>
+      <button type="button" id="dw-close" class="ghost">Close</button>
+    </div>
+  </header>
+  <main class="display-body" id="display-body" aria-label="X11 display" aria-describedby="display-hint">
+    <canvas id="display-canvas" hidden></canvas>
+    <video id="display-video" muted playsinline></video>
+    <button type="button" id="release-input" class="input-badge" hidden>Release keyboard</button>
+    <div class="display-hint" id="display-hint" hidden></div>
+  </main>
+  <script src="/display.js"></script>
+  <script src="/display-window.js"></script>
+</body>
+</html>

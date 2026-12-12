@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>googoossh · SSH Terminal</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/vendor/xterm/css/xterm.css" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body class="console">
+  <header class="toolbar console-toolbar">
+    <div class="toolbar-context">
+      <span class="brand-mark" aria-hidden="true">›_</span>
+      <h1 class="console-title">SSH Terminal</h1>
+      <span id="term-status" class="status idle" role="status">Idle</span>
+      <span id="demo-badge" class="badge demo console-mode" hidden>Demo</span>
+      <span id="mode-badge" class="badge native console-mode" hidden>Windows</span>
+    </div>
+    <div id="session-tabs" class="session-tabs" role="tablist" aria-label="SSH sessions"></div>
+    <div class="toolbar-actions">
+      <button type="button" id="close-session" class="ghost" aria-label="Close session" title="Close session" disabled>Close<span class="session-label"> session</span></button>
+      <button type="button" id="new-session" class="ghost" aria-label="New session">New<span class="session-label"> session</span></button>
+      <button type="button" id="popout-display" class="ghost accent" aria-label="Open X11 display in a separate window" title="Open the X11 display in a separate window">X11 <span aria-hidden="true">↗</span></button>
+      <button type="button" id="quit-app" class="ghost danger">Quit</button>
+    </div>
+  </header>
+
+  <main id="session-panels" class="terminal-body">
+    <div id="empty-sessions" class="empty-sessions" hidden>
+      <p>No open sessions. Select <strong>New session</strong> to connect.</p>
+    </div>
+  </main>
+
+  <template id="session-template">
+    <section class="session-panel" role="tabpanel">
+      <div class="terminal" aria-label="SSH terminal"></div>
+
+      <div class="connect-overlay">
+        <form class="connect-card" autocomplete="off">
+          <h2>Connect to a host</h2>
+          <p class="hint gui-hint">Open the X11 window from the toolbar to view graphical apps.</p>
+          <p class="demo-note" hidden>Demo mode uses a local shell and a synthetic display.</p>
+          <label class="gui-choice" hidden>GUI display
+            <select name="gui">
+              <option value="native">Windows desktop</option>
+              <option value="web">WebGPU popup</option>
+            </select>
+          </label>
+
+          <div class="grid-2">
+            <label>Host
+              <input name="host" placeholder="login.example.org" required spellcheck="false" />
+            </label>
+            <label>Port
+              <input name="port" type="number" min="1" max="65535" value="22" required />
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label>Username
+              <input name="username" placeholder="you" required spellcheck="false" />
+            </label>
+            <label class="auth-choice" hidden>SSH client
+              <select name="client">
+                <option value="openssh">OpenSSH</option>
+                <option value="plink">Plink</option>
+              </select>
+            </label>
+            <label class="password-field">Password
+              <input name="password" type="password" placeholder="or use a key" />
+            </label>
+          </div>
+          <p class="mode-note" hidden></p>
+
+          <details class="advanced">
+            <summary>Advanced</summary>
+            <label>Private key (PEM / OpenSSH)
+              <textarea name="privateKey" rows="4" spellcheck="false" placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"></textarea>
+            </label>
+            <label class="checkbox">
+              <input name="trustedX11" type="checkbox" />
+              Trusted X11 forwarding (<code>-Y</code>)
+            </label>
+          </details>
+
+          <div class="form-foot">
+            <button type="submit" class="primary">Connect</button>
+            <span class="hint small">Remote sshd needs <code>X11Forwarding yes</code> and <code>xauth</code>.</span>
+          </div>
+        </form>
+      </div>
+    </section>
+  </template>
+
+  <script src="/vendor/xterm/lib/xterm.js"></script>
+  <script src="/vendor/unicode11/addon-unicode11.js"></script>
+  <script src="/vendor/addon-fit/lib/addon-fit.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

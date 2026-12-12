@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Demo protocol test
+        run: |
+          node scripts/demo.js > "$RUNNER_TEMP/demo.log" 2>&1 &
+          demo_pid=$!
+          trap 'kill "$demo_pid" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/healthz >/dev/null; then break; fi
+            sleep 1
+          done
+          npm run ws-check
+          cat "$RUNNER_TEMP/demo.log"
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Build capture helper
+        shell: powershell
+        run: ./scripts/build-capture.ps1
+      - name: Parse PowerShell scripts
+        shell: powershell
+        run: |
+          $files = @(
+            'win/capture.ps1',
+            'win/place-offscreen.ps1',
+            'scripts/install-vcxsrv.ps1',
+            'scripts/prepare-windows-runtime.ps1',
+            'scripts/install-plink.ps1',
+            'scripts/build-capture.ps1',
+            'scripts/install-windows.ps1',
+            'scripts/start-windows.ps1'
+          )
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              (Resolve-Path $file), [ref]$tokens, [ref]$errors
+            ) | Out-Null
+            if ($errors.Count -gt 0) {
+              throw "$file has parse errors"
+            }
+          }
+          Write-Host 'PowerShell scripts parse cleanly.'

@@ -1,0 +1,32 @@
+{
+  "runtime": {
+    "file": "ssh-x11-runtime-win-x64.zip",
+    "sha256": "4813faf6ba0393728d7d007c87c0ca8372f2052928f6869eaf0ba7a285adc63b",
+    "entry": "node.exe",
+    "required": [
+      "capture.exe",
+      "openssh/ssh.exe",
+      "node_modules/node-pty/package.json",
+      "node_modules/@xterm/xterm/package.json",
+      "node_modules/express/package.json"
+    ]
+  },
+  "ffmpeg": {
+    "file": "ffmpeg-8.1.1-win-x64.zip",
+    "sha256": "bd8fd52e83844171964470d4389350fe82b26852504abae0f62b9ee03b7f6285",
+    "entry": "ffmpeg.exe"
+  },
+  "vcxsrv": {
+    "file": "vcxsrv-21.1.16.1-win-x64.zip",
+    "entry": "vcxsrv.exe",
+    "required": [
+      "xauth.exe",
+      "xwininfo.exe",
+      "xkbcomp.exe",
+      "libX11.dll",
+      "vcruntime140.dll",
+      "X0.hosts"
+    ],
+    "sha256": "127231017d6dc1199b654f732d36d72b8f537fed05ead47cd91677cf566ffe43"
+  }
+}
