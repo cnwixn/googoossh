@@ -35,7 +35,6 @@ const PLINK_PATH = findPlinkPath();
 const NATIVE_WINDOWS = process.platform === 'win32' && DISPLAY_SOURCE === 'win32' &&
   BIND_HOST === '127.0.0.1' && !DEMO && !!VCXSRV_DIR;
 const INPUT_SUPPORTED = DISPLAY_SOURCE === 'win32' || DISPLAY_SOURCE === 'x11';
-const XSERVER_PID = Number.parseInt(process.env.WIN32_XSERVER_PID || '', 10);
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 cleanupStaleSessionDirs();
@@ -137,7 +136,7 @@ app.post('/api/shutdown', (req, res) => {
     return;
   }
   res.json({ ok: true });
-  setTimeout(() => shutdown({ stopXServer: true }), 150);
+  setTimeout(shutdown, 150);
 });
 
 const server = http.createServer(app);
@@ -310,7 +309,7 @@ function clampInt(value, fallback, min, max) {
 }
 
 let shuttingDown = false;
-function shutdown(options = {}) {
+function shutdown() {
   if (shuttingDown) return;
   shuttingDown = true;
   for (const active of activeSessions) {
@@ -322,23 +321,12 @@ function shutdown(options = {}) {
   }
   activeSessions.clear();
   displayStream.stop();
-  if (
-    options.stopXServer &&
-    process.platform === 'win32' &&
-    Number.isInteger(XSERVER_PID) &&
-    XSERVER_PID > 0
-  ) {
-    try {
-      process.kill(XSERVER_PID);
-    } catch {
-      /* already gone */
-    }
-  }
+  // The launcher owns the shared display and closes its Windows job on exit.
   server.close(() => process.exit(0));
   setTimeout(() => process.exit(0), 2000).unref();
 }
-process.on('SIGINT', () => shutdown({ stopXServer: true }));
-process.on('SIGTERM', () => shutdown({ stopXServer: true }));
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
 
 server.listen(PORT, BIND_HOST, () => {
   const mode = DEMO ? 'demo' : 'ssh';

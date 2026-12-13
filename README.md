@@ -61,7 +61,7 @@ from SSH host keys.
 
 - **New session** opens a new tab. Select a tab to return to its connection and scrollback.
 - **Close session** disconnects the selected tab and closes its desktop GUI windows. Save work first.
-- **Quit** stops all sessions and the local server for this launcher. Closing the browser alone can leave the launcher running.
+- **Quit** stops all sessions and the local server for this launcher. Closing its launcher window also stops its bundled X servers. Closing the browser alone can leave the launcher running.
 - To remove the app, quit it and delete the extracted folder. The cache in `%LOCALAPPDATA%\googoossh\runtime` can be rebuilt from the bundle. Keep `known_hosts` if you want to retain previously recorded SSH host identities.
 
 ## Troubleshooting

@@ -46,10 +46,16 @@ function Install-Archive($asset) {
       if (!$stillMissing.Count) { return $destination }
       [IO.Directory]::Move($destination, "$destination.incomplete-$([Guid]::NewGuid())")
     }
-    try {
-      [IO.Directory]::Move($staging, $destination)
-    } catch {
-      if (-not (Test-Path -LiteralPath (Join-Path $destination $asset.entry) -PathType Leaf)) { throw }
+    # A scanner may still hold newly extracted executables on first launch.
+    for ($attempt = 0; ; $attempt++) {
+      try {
+        [IO.Directory]::Move($staging, $destination)
+        break
+      } catch [IO.IOException], [UnauthorizedAccessException] {
+        if (Test-Path -LiteralPath (Join-Path $destination $asset.entry) -PathType Leaf) { break }
+        if ($attempt -ge 10) { throw }
+        Start-Sleep -Milliseconds 250
+      }
     }
   } finally {
     if (Test-Path -LiteralPath $staging) { Remove-Item -LiteralPath $staging -Recurse -Force }

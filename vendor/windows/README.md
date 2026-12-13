@@ -6,6 +6,9 @@ Double-click **Start Windows.cmd** to start the Windows x64 app. The launcher ve
 | --- | --- |
 | `vcxsrv-21.1.16.1-win-x64.zip` | `127231017d6dc1199b654f732d36d72b8f537fed05ead47cd91677cf566ffe43` |
 | `plink-0.85-x64.exe` | `969f36879d5716aa1a9811f43a6a6510e8f08372dbeb9695b810b9c776f39c75` |
+| `WindowsJob.dll` | `6285c5f600070e465de93ff80981218682f5be2cdc9cc334d445786ca652b9d0` |
+
+The launcher uses [WindowsJob.cs](../../win/WindowsJob.cs) to group each instance's processes into a Windows job. To rebuild from the project root with the .NET Framework compiler, run `csc.exe /nologo /target:library /optimize+ /out:vendor\windows\WindowsJob.dll win\WindowsJob.cs` and update the hash here and in `scripts/start-windows.ps1`.
 
 The portable VcXsrv bundle was extracted from the [official 21.1.16.1 release](https://github.com/marchaesen/vcxsrv/releases/tag/21.1.16.1). The input installer SHA-256 was `dea6c7d67d3d15b4ed45c87b63a83c88f4aceaaef5425630f0e97a0bad70d620`. The bundle retains the server, runtime libraries, fonts, XKB files and X11 helpers. It omits the installer, XLaunch, the duplicate Plink binary and sample applications. [Upstream source and licenses](https://github.com/marchaesen/vcxsrv/tree/21.1.16.1)
 
